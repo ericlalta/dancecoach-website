@@ -9,6 +9,9 @@ const R=Math.PI/180, C=T.MathUtils.clamp;
 const D={sw:0,ry:0,lean:0,pit:0,tw:0,ht:0,hy:0,hn:0,hop:0,al:[14,8,18,0],ar:[14,8,18,0],ll:[4,5,8,12,0],lr:[4,5,8,12,0]};
 const p=o=>({...D,...o});
 const MOVES={
+ // Filming the teacher: turned to the front of the class, phone up in both hands
+ filmL:{bpm:44,sharp:1,f:'happy',k:[p({ry:128,sw:.02,ht:5,hn:2,al:[18,80,34,-26],ar:[18,80,34,-26],ll:[6,8,12,14,0],lr:[6,8,12,14,0]}),p({ry:132,sw:-.02,ht:-4,hn:2,al:[18,84,32,-26],ar:[18,84,32,-26],ll:[9,8,18,14,0],lr:[9,8,18,14,0]})]},
+ filmR:{bpm:48,sharp:1,f:'happy',k:[p({ry:-132,sw:-.02,ht:-5,hn:2,al:[18,82,34,-26],ar:[18,82,34,-26],ll:[6,8,12,14,0],lr:[6,8,12,14,0]}),p({ry:-128,sw:.02,ht:4,hn:2,al:[18,85,32,-26],ar:[18,85,32,-26],ll:[9,8,18,14,0],lr:[9,8,18,14,0]})]},
  idle:{bpm:56,sharp:1,f:'happy',k:[p({sw:.02,ht:4,al:[16,8,24,0],ar:[16,8,24,0]}),p({sw:-.02,ht:-4,al:[20,4,18,0],ar:[20,4,18,0],ll:[8,5,16,12,0],lr:[8,5,16,12,0]})]},
  wave:{bpm:150,sharp:.9,f:'happy',k:[p({ht:8,ar:[150,0,0,-25]}),p({ht:12,ar:[150,0,0,35]}),p({ht:8,ar:[150,0,0,-25]}),p({ht:12,ar:[150,0,0,35]})]},
  laugh:{bpm:190,sharp:.8,f:'laugh',k:[p({pit:18,al:[8,48,95,0],ar:[8,48,95,0],ll:[22,6,44,12,0],lr:[22,6,44,12,0]}),p({pit:-6,hop:.1,al:[10,44,90,0],ar:[10,44,90,0]})]},
@@ -76,9 +79,9 @@ const MOVES={
  wHeels:{bpm:52,sharp:1,f:'calm',k:[p({al:[60,20,10,0],ar:[60,20,10,0],ll:[0,4,0,12,46],lr:[0,4,0,12,46]}),p({al:[24,10,14,0],ar:[24,10,14,0],ll:[4,4,8,12,0],lr:[4,4,8,12,0]})]},
  wShake:{bpm:230,sharp:1,f:'laugh',k:[p({sw:.03,ht:6,tw:8,al:[34,26,50,20],ar:[26,14,30,-20],ll:[14,8,28,12,0],lr:[8,8,16,12,0]}),p({sw:-.03,ht:-6,tw:-8,al:[26,14,30,-20],ar:[34,26,50,20],ll:[8,8,16,12,0],lr:[14,8,28,12,0]})]},
 };
-export function createCoach(canvas,{still=false}={}){
+export function createCoach(canvas,{still=false,color='#7440cf',dpr=2,film=null,seen=null}={}){
   const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-  gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;
+  gl.setPixelRatio(Math.min(devicePixelRatio,dpr));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,40);
   // A photo studio around him: soft lamps that show up as reflections in the helmet and the glass
   {const st=new T.Scene();st.add(new T.Mesh(new T.SphereGeometry(12,32,16),new T.MeshBasicMaterial({color:'#2a2148',side:T.BackSide})));
@@ -117,7 +120,7 @@ export function createCoach(canvas,{still=false}={}){
         {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;vec2 dh=vec2(dFdx(kn),dFdy(kn))*${(.0011*deep).toFixed(5)}*far;normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}`)};
     o.customProgramCacheKey=()=>'cloth'+size+deep+con+extra;return o};
   const shade=(o,to='vec3(.42,.36,.58)')=>{o.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float ao;varying float vAo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAo=ao;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAo;').replace('#include <color_fragment>',`#include <color_fragment>\ndiffuseColor.rgb*=mix(${to},vec3(1.),smoothstep(.15,.95,vAo));`)};o.customProgramCacheKey=()=>'shade'+to;return o};
-  const HOOD='#7440cf',PINK='#f0297f',NAVY='#383069';
+  const HOOD=color,PINK='#f0297f',NAVY='#383069';
   const hood=cloth(HOOD,{size:52,deep:.3,con:'.9,1.05',extra:`if(vR.z>.02&&vRn.z>.1){vec2 u=(vR.xy-vec2(0.,1.1))/vec2(.27,.078)+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float ink=texture2D(uP,u).a;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.95,1.),ink*.96);}}`}),
     trim=cloth(PINK,{size:34,deep:.8});
   const panel=(c,r,o,lines,color='')=>{const m=plain(c,r,o);m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float ao;varying float vAo;varying vec3 vR,vRn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAo=ao;vR=position;vRn=normal;');
@@ -247,6 +250,10 @@ export function createCoach(canvas,{still=false}={}){
       if(b&&f!=='happy'&&f!=='laugh'){g.moveTo(x-28,y);g.lineTo(x+28,y);g.stroke()}else if(f==='happy'||f==='laugh'){g.arc(x,y+18,34,Math.PI*1.1,Math.PI*1.9);g.stroke()}else if(f==='calm'){g.arc(x,y-12,32,Math.PI*.12,Math.PI*.88);g.stroke()}else if(f==='cool'){g.roundRect(x-34,y-14,68,34,14);g.fill()}else{g.ellipse(x,y,25,36,0,0,7);g.fill()}}
     if(girl){for(const s of[-1,1]){const x=256+s*140,h=g.createRadialGradient(x,196,2,x,196,34);h.addColorStop(0,'#ff5fb0a8');h.addColorStop(1,'#ff5fb000');g.save();g.shadowBlur=0;g.fillStyle=h;g.fillRect(x-36,160,72,72);g.restore()}}
     g.strokeStyle=g.fillStyle='#ff6ddb';g.lineWidth=17;g.beginPath();if(f==='laugh'){g.arc(256,186,42,0,Math.PI);g.closePath();g.fill()}else if(f==='cool'){g.moveTo(232,208);g.quadraticCurveTo(268,216,288,194);g.stroke()}else{g.arc(256,168,f==='happy'?46:34,Math.PI*.2,Math.PI*.8);g.stroke()}ft.needsUpdate=true};
+  // The phone in their hands; its screen shows the picture that `film` gives
+  let held=null,filmT=null;if(film){const w=.4,h=.7,r=.055,s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+    held=new T.Group();sc.add(held);const b=mesh(new T.ExtrudeGeometry(s,{depth:.02,bevelSize:.006,bevelThickness:.006,bevelSegments:3}),plain('#1b1740',.3,{metalness:.6}),held,0,0,-.01);filmT=new T.CanvasTexture(film);filmT.colorSpace=T.SRGBColorSpace;const q=new T.Mesh(new T.PlaneGeometry(w-.025,h-.03),new T.MeshBasicMaterial({map:filmT,toneMapped:false}));q.position.z=-.0175;q.rotation.y=Math.PI;held.add(q)}
+  const pa=new T.Vector3(),pb=new T.Vector3(),hold=()=>{if(!held)return;held.visible=mv.startsWith('film');if(!held.visible)return;AL.h.localToWorld(pa.set(0,-.12,0));AR.h.localToWorld(pb.set(0,-.12,0));held.position.copy(pa).add(pb).multiplyScalar(.5);held.position.y+=.16;held.rotation.set(0,(cur.ry+Math.sign(cur.ry)*20)*R,0);held.rotateX(-.08);filmT.needsUpdate=true};
   // Movement
   let ext=null,extBpm=120,mv='idle',base='idle',t0=0,until=0,cur=structuredClone(D),from=null,fromT=0,clock=0,speed=1,frame={z:7,y:.88};
   const mix=(a,b,k)=>typeof a==='number'?a+(b-a)*k:a.map((v,i)=>v+(b[i]-v)*k);
@@ -269,7 +276,7 @@ export function createCoach(canvas,{still=false}={}){
   const look=()=>{cam.aspect=W/H;const narrow=Math.min(1,cam.aspect/.72);cam.position.set(Math.sin((frame.turn||0)*R)*frame.z/narrow,frame.y+.25,Math.cos((frame.turn||0)*R)*frame.z/narrow);cam.lookAt(0,frame.y,0);cam.updateProjectionMatrix()};
   const size=()=>{const r=canvas.parentElement?.getBoundingClientRect();if(!r||!r.width)return;const w=Math.round(canvas.parentElement.clientWidth),h=Math.round(canvas.parentElement.clientHeight);if(w!==W||h!==H){W=w;H=h;gl.setSize(w,h,false);look()}};
   const tick=n=>{raf=requestAnimationFrame(tick);const d=Math.max(0,Math.min(.05,(n-last)/1000));last=n;if(!run||!canvas.isConnected||!canvas.offsetParent)return;size();if(aim&&W){const k=1-Math.exp(-d*5);frame.z+=(aim.z-frame.z)*k;frame.y+=(aim.y-frame.y)*k;look()}if(!still||clock===0)clock+=d*speed;if(until&&clock>until){until=0;if(list)following();else start(base)}else if(list&&!until&&clock-t0>stay())following();
-    if(clock>nb){blink=1;if(clock>nb+.13){blink=0;nb=clock+2+Math.random()*3}}drawFace(face,blink);cur=pose();apply(cur);root.updateMatrixWorld(true);sway(d*speed);if(girl){swing(d*speed);drape(d*speed)}if(pops.length&&n-Math.max(...pops)<600)inkIt(n);pool.scale.setScalar(1+.06*Math.sin(clock*MOVES[mv].bpm/60*Math.PI*2));gl.render(sc,cam)};
+    if(clock>nb){blink=1;if(clock>nb+.13){blink=0;nb=clock+2+Math.random()*3}}drawFace(face,blink);cur=pose();apply(cur);root.updateMatrixWorld(true);sway(d*speed);if(girl){swing(d*speed);drape(d*speed)}if(pops.length&&n-Math.max(...pops)<600)inkIt(n);hold();pool.scale.setScalar(1+.06*Math.sin(clock*MOVES[mv].bpm/60*Math.PI*2));gl.render(sc,cam);seen?.(canvas)};
   raf=requestAnimationFrame(tick);
   dress(false);
   return{name:letter,girl:dress,stage(on){podium.visible=on;floor.visible=!on},dance(n){list=null;base=n;until=0;start(n)},mix(l){l=l.filter(n=>MOVES[n]);if(!l.length)return;list=l;li=0;base=l[0];until=0;start(base)},once(n,s=2.2){start(n);until=clock+s},beat(b,bpm=120){ext=b;extBpm=bpm},play(on){run=on},speed(x){speed=x},frame(z,y,turn=0){aim=null;frame={z,y,turn};W=0},
