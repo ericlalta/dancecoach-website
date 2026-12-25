@@ -43,6 +43,7 @@ main{position:relative;z-index:3}
 footer{position:relative;z-index:3;background:#120833;padding:44px clamp(20px,7vw,120px) 54px;display:flex;flex-wrap:wrap;gap:18px 34px;align-items:center;font-size:16px}footer .lg img{height:62px;width:auto}footer a{padding:8px 0}footer p{margin:0 0 0 auto;color:var(--soft)}
 /* The pages for dancers, teachers and schools */
 .page{background:radial-gradient(circle at 78% 12%,#a3267a,#4a1f98 38%,#24115f 72%)}
+.page header{background:#2b1470f5;box-shadow:0 1px 0 #ffffff1f}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;min-height:100svh;padding:110px clamp(20px,7vw,120px) 40px;gap:20px}.hero .show{position:relative;height:min(74vh,680px)}.hero .show canvas{position:absolute;inset:0;width:100%;height:100%}
 .way{padding:clamp(56px,8vw,110px) clamp(20px,7vw,120px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(30px,7vw,110px);align-items:center}.way.sw .ph{order:-1}.way:nth-of-type(odd){background:#160a3d59}
 .ph{width:270px;border-radius:40px;border:8px solid #120a30;box-shadow:0 0 0 2px #8a6be0,0 30px 60px #0a023399;overflow:hidden;transform:perspective(1100px) rotateY(-16deg) rotateX(4deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}.sw .ph{transform:perspective(1100px) rotateY(16deg) rotateX(4deg)}.ph:hover{transform:perspective(1100px)}
