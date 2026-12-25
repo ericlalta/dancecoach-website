@@ -121,7 +121,7 @@ export function createCoach(canvas,{still=false,color='#7440cf',dpr=2,film=null,
     o.customProgramCacheKey=()=>'cloth'+size+deep+con+extra;return o};
   const shade=(o,to='vec3(.42,.36,.58)')=>{o.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float ao;varying float vAo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAo=ao;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAo;').replace('#include <color_fragment>',`#include <color_fragment>\ndiffuseColor.rgb*=mix(${to},vec3(1.),smoothstep(.15,.95,vAo));`)};o.customProgramCacheKey=()=>'shade'+to;return o};
   const HOOD=color,PINK='#f0297f',NAVY='#383069';
-  const hood=cloth(HOOD,{size:52,deep:.3,con:'.9,1.05',extra:`if(vR.z>.02&&vRn.z>.1){vec2 u=(vR.xy-vec2(0.,1.1))/vec2(.27,.078)+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float ink=texture2D(uP,u).a;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.95,1.),ink*.96);}}`}),
+  const hood=cloth(HOOD,{size:52,deep:.3,con:'.9,1.05',extra:`if(vR.z>.09&&vRn.z>.1){vec2 u=(vR.xy-vec2(0.,1.1))/vec2(.27,.078)+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float ink=texture2D(uP,u).a;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.95,1.),ink*.96);}}`}),
     trim=cloth(PINK,{size:34,deep:.8});
   const panel=(c,r,o,lines,color='')=>{const m=plain(c,r,o);m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float ao;varying float vAo;varying vec3 vR,vRn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAo=ao;vR=position;vRn=normal;');
     q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
@@ -175,7 +175,9 @@ export function createCoach(canvas,{still=false,color='#7440cf',dpr=2,film=null,
   const put=(g,mt,par,x,y,z,a,b=a,c=a)=>{const o=mesh(g,mt,par,x,y,z);o.scale.set(a,b,c);return o};
   for(const[l,s]of[[LL,-1],[LR,1]]){put(ball,pad,l.u,0,-.012,0,.079);put(rod,pad,l.u,0,-.17,0,.06,.3,.06);put(rod,pad,l.l,0,-.17,0,.055,.3,.055);for(const[g,mt,par]of[[gT,thighM,l.u],[gK,kneeM,l.l],[gN,shinM,l.l]])mesh(g,mt,par).scale.x=s}
   // Neck: dark rings
-  {const p=[];for(let i=0;i<=40;i++)p.push(new T.Vector2(.078+.004*Math.cos(i/40*Math.PI*10),i/40*.13));mesh(new T.LatheGeometry(p,48),pad,neck,0,-.04,0);put(rod,shell0(),chest,0,.4,.02,.105,.03,.085)}
+  {const p=[];for(let i=0;i<=40;i++)p.push(new T.Vector2(.078+.004*Math.cos(i/40*Math.PI*10),i/40*.13));mesh(new T.LatheGeometry(p,48),pad,neck,0,-.04,0);put(rod,shell0(),chest,0,.4,.045,.09,.03,.05)}
+  // Closes a small gap in the back of the hood, which you only see from behind
+  put(ball,plain(color,.92,{sheen:.6,sheenRoughness:.55,envMapIntensity:.75}),chest,0,.375,-.13,.125,.075,.07);
   // Robot hands: three shells per finger with dark joints, slightly curled
   const bit=(r1,r2,h)=>{const p=[[.001,0],[r1*.7,0],[r1*.93,-h*.06],[r1,-h*.2],[r2,-h*.8],[r2*.9,-h*.95],[r2*.6,-h],[.001,-h]];return new T.LatheGeometry(p.map(v=>new T.Vector2(...v)).reverse(),20)};
   const tip=(r,h)=>{const g=new T.CapsuleGeometry(r,h-r,8,20);g.translate(0,-(h+r)/2+r*.0,0);return g};
@@ -255,13 +257,14 @@ export function createCoach(canvas,{still=false,color='#7440cf',dpr=2,film=null,
     held=new T.Group();sc.add(held);const b=mesh(new T.ExtrudeGeometry(s,{depth:.02,bevelSize:.006,bevelThickness:.006,bevelSegments:3}),plain('#1b1740',.3,{metalness:.6}),held,0,0,-.01);filmT=new T.CanvasTexture(film);filmT.colorSpace=T.SRGBColorSpace;const q=new T.Mesh(new T.PlaneGeometry(w-.025,h-.03),new T.MeshBasicMaterial({map:filmT,toneMapped:false}));q.position.z=-.0175;q.rotation.y=Math.PI;held.add(q)}
   const pa=new T.Vector3(),pb=new T.Vector3(),hold=()=>{if(!held)return;held.visible=mv.startsWith('film');if(!held.visible)return;AL.h.localToWorld(pa.set(0,-.12,0));AR.h.localToWorld(pb.set(0,-.12,0));held.position.copy(pa).add(pb).multiplyScalar(.5);held.position.y+=.16;held.rotation.set(0,(cur.ry+Math.sign(cur.ry)*20)*R,0);held.rotateX(-.08);filmT.needsUpdate=true};
   // Movement
+  let yaw=0;
   let ext=null,extBpm=120,mv='idle',base='idle',t0=0,until=0,cur=structuredClone(D),from=null,fromT=0,clock=0,speed=1,frame={z:7,y:.88};
   const mix=(a,b,k)=>typeof a==='number'?a+(b-a)*k:a.map((v,i)=>v+(b[i]-v)*k);
   const blend=(a,b,k)=>{const o={};for(const q in D)o[q]=mix(q==='ry'?a[q]%360:a[q],b[q],k);return o};
   const ease=k=>k*k*(3-2*k);
   const start=n=>{if(!MOVES[n])return;from=structuredClone(cur);from.ry%=360;if(from.ry>180)from.ry-=360;fromT=clock;mv=n;t0=clock;face=MOVES[n].f};
   const apply=o=>{
-    hips.position.x=o.sw;hips.rotation.set(0,0,o.lean*R*.45);root.rotation.y=o.ry*R;
+    hips.position.x=o.sw;hips.rotation.set(0,0,o.lean*R*.45);root.rotation.y=(o.ry+yaw)*R;
     chest.rotation.set(o.pit*R,o.tw*R,-o.lean*R*1.1);neck.rotation.set((o.hn-o.pit*.6)*R,(o.hy-o.tw*.7)*R,(o.ht+o.lean*.4)*R*-1);
     for(const[a,q,s]of[[AL,o.al,-1],[AR,o.ar,1]]){a.u.rotation.set(-q[1]*R,0,s*q[0]*R);a.l.rotation.set(-q[2]*R,0,s*q[3]*R)}
     for(const[l,q,s]of[[LL,o.ll,-1],[LR,o.lr,1]]){l.u.rotation.set((-q[0]-0)*R,s*q[3]*R,s*q[1]*R-hips.rotation.z);l.l.rotation.x=q[2]*R;l.f.rotation.x=(C(q[0]-q[2],-60,60)+q[4])*R}
@@ -279,7 +282,7 @@ export function createCoach(canvas,{still=false,color='#7440cf',dpr=2,film=null,
     if(clock>nb){blink=1;if(clock>nb+.13){blink=0;nb=clock+2+Math.random()*3}}drawFace(face,blink);cur=pose();apply(cur);root.updateMatrixWorld(true);sway(d*speed);if(girl){swing(d*speed);drape(d*speed)}if(pops.length&&n-Math.max(...pops)<600)inkIt(n);hold();pool.scale.setScalar(1+.06*Math.sin(clock*MOVES[mv].bpm/60*Math.PI*2));gl.render(sc,cam);seen?.(canvas)};
   raf=requestAnimationFrame(tick);
   dress(false);
-  return{name:letter,girl:dress,stage(on){podium.visible=on;floor.visible=!on},dance(n){list=null;base=n;until=0;start(n)},mix(l){l=l.filter(n=>MOVES[n]);if(!l.length)return;list=l;li=0;base=l[0];until=0;start(base)},once(n,s=2.2){start(n);until=clock+s},beat(b,bpm=120){ext=b;extBpm=bpm},play(on){run=on},speed(x){speed=x},frame(z,y,turn=0){aim=null;frame={z,y,turn};W=0},
+  return{name:letter,girl:dress,stage(on){podium.visible=on;floor.visible=!on},yaw(n){yaw=n},dance(n){list=null;base=n;until=0;start(n)},mix(l){l=l.filter(n=>MOVES[n]);if(!l.length)return;list=l;li=0;base=l[0];until=0;start(base)},once(n,s=2.2){start(n);until=clock+s},beat(b,bpm=120){ext=b;extBpm=bpm},play(on){run=on},speed(x){speed=x},frame(z,y,turn=0){aim=null;frame={z,y,turn};W=0},
     // Move the camera softly to another view
     glide(z,y){if(still){frame.z=z;frame.y=y;W=0}else aim={z,y}},
     // A small portrait picture of either robot, for the choice at the start
