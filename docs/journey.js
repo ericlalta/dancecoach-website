@@ -86,7 +86,7 @@ void main(){vec3 d=mix(vec3(.022,.008,.075),b*.55,u.y*.55+.2);d+=a*.5*bl(u,vec2(
 
   /* ---------- the two coaches: they live in their own pictures and are placed into the 3D world ---------- */
   const CW=440,CH=580,FR=6.2,VH=2*FR*Math.tan(14*Math.PI/180),crew={};
-  import('./coach.js').then(({createCoach})=>{// What the phones see: the teacher, live
+  import('./coach.js?v=9c566bfb').then(({createCoach})=>{// What the phones see: the teacher, live
     const film=document.createElement('canvas');film.width=192;film.height=348;const fx=film.getContext('2d'),seen=cv=>{if(tvOn)return tvDraw(cv);const g=fx.createLinearGradient(0,0,0,348);g.addColorStop(0,'#8a63e6');g.addColorStop(.72,'#6a45c4');g.addColorStop(.74,'#c98a5a');g.addColorStop(1,'#a8693f');fx.fillStyle=g;fx.fillRect(0,0,192,348);const h=300,w=h*cv.width/cv.height;fx.drawImage(cv,96-w/2,26,w,h);fx.fillStyle='#ff2d55';fx.beginPath();fx.arc(96,326,11,0,7);fx.fill();fx.strokeStyle='#fff';fx.lineWidth=3;fx.beginPath();fx.arc(96,326,16,0,7);fx.stroke();fx.beginPath();fx.fillStyle='#ff2d55';fx.arc(20,20,6,0,7);fx.fill()};
     for(const w of['teach','neo','mia']){const c=createCoach($(w).firstElementChild,w==='teach'?{color:'#ff9f1c',dpr:touch?1.3:2,seen}:{film});c.girl(w==='mia');c.name({mia:'MIA',neo:'NEO',teach:'FAME'}[w]);c.stage(false);c.frame(FR,.9);c.dance({neo:'filmL',mia:'filmR',teach:'salsa'}[w]);/* one short run out of sight, so nothing stutters later */setTimeout(()=>{c.play(false);crew[w]={c,el:$(w),on:false,at:-1}},w==='teach'?700:350)}}).catch(e=>console.warn('coach',e));
   const v3=new T.Vector3;
@@ -128,4 +128,4 @@ void main(){vec3 d=mix(vec3(.022,.008,.075),b*.55,u.y*.55+.2);d+=a*.5*bl(u,vec2(
 
 /* ---------- the logo animation from the app opens the website, once per visit ---------- */
 async function intro(){const o=$('open');let told;try{told=sessionStorage.dcOpen}catch{}if(told||scrollY>40||location.hash){o.hidden=true;return}o.hidden=false;let op=null,done=false;const bye=()=>{if(done)return;done=true;try{sessionStorage.dcOpen=1}catch{}o.classList.add('bye');removeEventListener('wheel',bye);removeEventListener('touchmove',bye);removeEventListener('keydown',bye);setTimeout(()=>{op?.stop();o.hidden=true},650)};o.onclick=bye;for(const e of['wheel','touchmove','keydown'])addEventListener(e,bye,{passive:true});
-  const late=setTimeout(bye,6000);try{const m=await import('./opening.js');if(done)return;op=await m.createOpening(o);if(done)return op.stop();clearTimeout(late);op.play();setTimeout(bye,3500)}catch(e){console.warn(e);bye()}}
+  const late=setTimeout(bye,6000);try{const m=await import('./opening.js?v=9c566bfb');if(done)return;op=await m.createOpening(o);if(done)return op.stop();clearTimeout(late);op.play();setTimeout(bye,3500)}catch(e){console.warn(e);bye()}}

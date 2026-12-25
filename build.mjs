@@ -1,7 +1,11 @@
 // Makes docs/ (the website) out of src/. Usage: node build.mjs. Change SITE when the own domain is there, and put the domain in CNAME.
 import {cpSync,rmSync,writeFileSync,existsSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const SITE=existsSync('CNAME')?`https://${readFileSync('CNAME','utf8').trim()}/`:'https://ericlalta.github.io/dancecoach-website/',IG='https://www.instagram.com/fameapp.io/';
 rmSync('docs',{recursive:true,force:true});cpSync('src','docs',{recursive:true});if(existsSync('CNAME'))cpSync('CNAME','docs/CNAME');writeFileSync('docs/.nojekyll','');
+// Every change gets its own version number, so browsers never mix old and new files
+const V=createHash('sha1').update(['journey.js','page.js','coach.js','opening.js','style.css'].map(f=>readFileSync('src/'+f)).join('')).digest('hex').slice(0,8);
+for(const f of['journey.js','page.js'])writeFileSync('docs/'+f,readFileSync('src/'+f,'utf8').replace(/'\.\/(coach|opening)\.js'/g,`'./$1.js?v=${V}'`));
 const nav=[['index.html#journey','How it works'],['dancers.html','Dancers'],['teachers.html','Teachers'],['schools.html','Schools']];
 const page=(file,title,desc,body,cls='',end='')=>writeFileSync('docs/'+file,`<!DOCTYPE html>
 <html lang="en" class="${cls}">
@@ -15,7 +19,7 @@ const page=(file,title,desc,body,cls='',end='')=>writeFileSync('docs/'+file,`<!D
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${file==='index.html'?'':file}"><meta property="og:image" content="${SITE}share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo-a-family.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=${V}">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body class="${cls==='sub'?'page':''}">
@@ -49,10 +53,10 @@ page('index.html','FAME DanceCoach: practise after dance class','Practise at hom
 <nav id="rail" aria-label="Stops on this page">${stops.map(s=>`<a href="#${s.id}" aria-label="${s.name}" title="${s.name}"></a>`).join('')}</nav>
 <main id="main">${stops.map(s=>`
 <section class="stop ${s.side}${s.last?' last':''}" id="${s.id}" data-kind="${s.kind}" data-side="${s.side}" data-shots="${s.shots||''}" data-crew="${s.crew}" data-icons="${s.icons||''}" data-photos="${s.photos||''}"><div class="pin"><div class="txt">${s.html}</div>${s.shots?`<img class="flat" src="screens/${s.shots.split(',').at(s.id==='mind'?1:-1)}.jpg" width="390" height="844" loading="lazy" alt="The app: ${s.name}">`:''}</div></section>`).join('')}
-<section class="after"><div class="faq"><h2>Questions</h2>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section></main>`,'no3d','<script type="module" src="journey.js"></script>');
+<section class="after"><div class="faq"><h2>Questions</h2>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section></main>`,'no3d','<script type="module" src="journey.js?v='+V+'"></script>');
 /* ---------- pages for each group ---------- */
 const ph=(s,a)=>`<img class="ph" src="screens/${s}.jpg" width="390" height="844" loading="lazy" alt="${a}">`,way=(h,t,s,a,sw)=>`<section class="way${sw?' sw':''}"><div><h2>${h}</h2>${t}</div>${ph(s,a)}</section>`;
-const sub=(file,title,desc,h1,lead,who,dance,pic,alt,ways,endH,endT)=>page(file,title,desc,`<main id="main"><section class="hero"><div><h1>${h1}</h1><p>${lead}</p><div class="acts"><a class="btn" href="index.html#journey">Travel through the app</a><a class="btn two" href="${IG}">Follow the launch</a></div><p class="tiny">For iPhone and Android. In testing now.</p></div><div class="show"><canvas data-who="${who}" data-dance="${dance}" aria-hidden="true"></canvas></div></section><img class="band" src="photo-${pic}.jpg" alt="${alt}" loading="lazy">${ways}<section class="end"><h2>${endH}</h2><p>${endT}</p><div class="acts"><a class="btn" href="${IG}">Follow @fameapp.io</a></div></section></main>`,'sub','<script type="module" src="page.js"></script>');
+const sub=(file,title,desc,h1,lead,who,dance,pic,alt,ways,endH,endT)=>page(file,title,desc,`<main id="main"><section class="hero"><div><h1>${h1}</h1><p>${lead}</p><div class="acts"><a class="btn" href="index.html#journey">Travel through the app</a><a class="btn two" href="${IG}">Follow the launch</a></div><p class="tiny">For iPhone and Android. In testing now.</p></div><div class="show"><canvas data-who="${who}" data-dance="${dance}" aria-hidden="true"></canvas></div></section><img class="band" src="photo-${pic}.jpg" alt="${alt}" loading="lazy">${ways}<section class="end"><h2>${endH}</h2><p>${endT}</p><div class="acts"><a class="btn" href="${IG}">Follow @fameapp.io</a></div></section></main>`,'sub','<script type="module" src="page.js?v='+V+'"></script>');
 sub('dancers.html','For dancers: practise between classes | FAME DanceCoach','One class a week is short. Practise your own class video at home, in small parts and from memory.','Remember more than the first eight counts',
 'You leave class full of energy. Then the week happens. DanceCoach brings your own class video back in small, friendly steps, whenever you have ten minutes.','mia','salsa','home','A man practises a dance step in his living room, with his phone on the shelf',
 way('Ten minutes is enough to start','<p>Try it like this on a normal evening:</p><ol class="plan"><li><h3>Warm up for 2 minutes</h3>Your coach moves with you, with music you choose.</li><li><h3>Pick one small part</h3>Not the whole dance. Four seconds is fine.</li><li><h3>Dance it slowly, then faster</h3>Half speed first. Full speed when it feels good.</li><li><h3>Hide the picture</h3>See how much you already know.</li></ol>','warm','The warm-up with your coach in the app')+
