@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FAME Big Screen</title>
+<meta name="viewport" content="width=device-width">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' wss://wqozvgporkfffrpkakhb.supabase.co;base-uri 'none';form-action 'none';object-src 'none'">
+<link rel="icon" href="logo-a-family.svg">
+<link rel="stylesheet" href="vendor/fonts/poppins.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script src="vendor/qrcode.js"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{background:#2c1670;color:#fff;font:500 clamp(16px,1.5vw,28px)/1.4 Poppins,system-ui,sans-serif;overflow:hidden}
+#wait{position:fixed;inset:0;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) 24vw;gap:2.4vh 1vw;padding:4vh 4vw 3.4vh;background:linear-gradient(90deg,#2c1670f0 20%,#5a2fc0a0 70%,#dd207960),url(ph-crowd.jpg) center/cover}
+#wait header{display:flex;align-items:center;gap:2vw;grid-column:1/-1}#logo{height:clamp(60px,13vh,150px)}
+h1{font-size:clamp(34px,4.4vw,84px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}p{margin:0 0 .7em}
+#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:1.6vw;min-height:0}
+#steps li{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:linear-gradient(#5a37c4,#3d2496);border:3px solid #ffffff40;border-radius:2.4vw;padding:3vh 1.2vw 2vh;text-align:center}
+#steps li.scan{background:linear-gradient(#ff5fae,#d92a80);border-color:#fff}
+#steps li>svg{width:min(15vw,30vh);height:min(15vw,30vh);flex:none}#steps p{font-size:clamp(19px,2vw,40px);font-weight:700;line-height:1.2;margin:0;min-height:2.4em;display:grid;place-content:center}
+.n{position:absolute;left:-.3em;top:-.35em;width:1.6em;height:1.6em;border-radius:50%;background:#fff;color:#c01468;font-size:clamp(24px,2.6vw,52px);font-weight:800;display:grid;place-items:center;line-height:1}
+#qr{background:#fff;padding:1.1vw;border-radius:1.4vw;width:min(20vw,40vh);min-width:150px;aspect-ratio:1;flex:none}#qr svg{width:100%;height:100%;display:block}
+#wait footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.4em 2.6vw;font-size:clamp(15px,1.35vw,26px)}#wait footer>span{display:inline-flex;align-items:center;gap:.5em}#wait footer svg{height:1.4em;width:auto}#code{font-size:1.35em;letter-spacing:.06em;white-space:nowrap}#left{opacity:.85;margin-left:auto}
+#again{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:1.5em;z-index:4}#wait.old #steps,#wait.old footer{opacity:.2}
+.tap{animation:tap 1.6s ease-in-out infinite}@keyframes tap{50%{transform:translateY(-9px)}}@media(prefers-reduced-motion:reduce){.tap{animation:none}}
+.slot{position:relative;min-height:0;-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}#wait>.slot{grid-area:2/2}#wait>footer{grid-row:3}.slot canvas{position:absolute;inset:0;width:100%;height:100%}
+#hop{position:fixed;inset:0;background:linear-gradient(130deg,#3d2fa6,#8a2478);display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;font-size:20px}#hc{font-size:34px;font-weight:800;letter-spacing:.06em}
+#show{position:fixed;inset:0;background:#0d0626;display:flex;gap:4px}#show>.half{position:relative;flex:1;overflow:hidden}
+video{width:100%;height:100%;object-fit:contain;display:block}.mir{transform:scaleX(-1)}
+.tag{position:absolute;left:1.4vw;bottom:2.4vh;background:#000a;padding:.2em .8em;border-radius:1em}
+
+#cd{position:fixed;inset:0;display:grid;place-items:center;font-size:min(50vh,40vw);font-weight:800;line-height:1;background:#0008;z-index:2}#rl{position:fixed;left:1.4vw;top:2.4vh;background:#d3122f;padding:.2em .9em;border-radius:1em;font-weight:600;z-index:2}
+#info{position:fixed;left:50%;bottom:5vh;translate:-50%;background:#fff;color:#1b1740;padding:.5em 1.2em;border-radius:2em;font-weight:600;z-index:3}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:linear-gradient(130deg,#3d2fa6,#8a2478);text-align:center}
+#lp{height:42vh}#lp:has(~i:not([hidden])){display:none}#ls{font-size:1.5em;font-weight:700;margin-top:.5em}#load i{display:block;width:min(50vw,640px);height:16px;border-radius:9px;background:#ffffff33;overflow:hidden}#load b{display:block;height:100%;width:0;background:#fff}
+button{font:700 1em Poppins,sans-serif;color:#c01468;background:#fff;border:0;border-radius:2em;padding:.7em 1.6em;min-height:56px;cursor:pointer}
+#snd{position:fixed;left:50%;top:5vh;translate:-50%;z-index:3}
+@media(max-width:900px){body{overflow:auto}#wait{position:static;min-height:100%;grid-template:auto auto auto/1fr}#wait>.slot{display:none}#steps{grid-template-columns:1fr}#steps li>svg{width:120px;height:120px}#steps p{min-height:0}#qr{width:220px}}
+</style>
+</head>
+<body>
+<section id="wait"><header><img id="logo" src="logo-a-family.svg" alt="FAME DanceCoach"><h1>Dance on this screen!</h1></header>
+<ol id="steps">
+<li><b class="n">1</b><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="6" width="52" height="106" rx="11" fill="#1b1740" stroke="#fff" stroke-width="5"/><rect x="45" y="34" width="30" height="30" rx="8" fill="#ec3a8b"/><circle cx="60" cy="42" r="3.6" fill="#fff"/><path d="M52 47l8 4 8-6M60 50v5l-5 6M60 55l6 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 78h20" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/></svg><p>Open DanceCoach on your phone</p></li>
+<li><b class="n">2</b><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="6" y="20" width="108" height="50" rx="16" fill="#ec3a8b" stroke="#fff" stroke-width="5"/><path d="M26 38v-7h7M46 31h7v7M53 52v7h-7M33 59h-7v-7M24 45h31" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 45h34" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g class="tap"><path d="M70 112c-8-8-15-17-12-20 3-3 8 1 11 5V66c0-8 11-8 11 0v18c10-2 24 0 24 11 0 7-2 12-5 17z" fill="#ffd9b8" stroke="#1b1740" stroke-width="4" stroke-linejoin="round"/></g></svg><p>Tap Big Screen, then Scan</p></li>
+<li class="scan"><b class="n">3</b><div id="qr" role="img" aria-label="QR code to connect your phone"></div><p>Point your phone here</p></li>
+</ol>
+<footer><span><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 12a23 23 0 0132 0M10 19a14 14 0 0120 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="27" r="3.6" fill="#fff"/></svg><span>Phone and screen on the same Wi-Fi</span></span><span><span>No camera? Type</span> <b id="code" aria-live="polite">…</b></span><span id="left"></span></footer><button id="again" hidden>Click for a new code</button><div class="slot"></div></section>
+<section id="hop" hidden><img src="logo-a-family.svg" alt="FAME DanceCoach" style="height:110px"><h1>Almost there!</h1><p>Open the DanceCoach app, tap Big Screen and scan the code there.</p><div id="hc"></div></section>
+<section id="load" hidden><svg id="lp" viewBox="0 0 160 150" aria-hidden="true"><rect x="40" y="6" width="76" height="138" rx="14" fill="#1b1740" stroke="#fff" stroke-width="5"/><g fill="#7a3bea"><rect x="52" y="24" width="52" height="26" rx="7"/><rect x="52" y="58" width="52" height="26" rx="7" fill="#ec3a8b"/><rect x="52" y="92" width="52" height="26" rx="7"/></g><g fill="#fff"><path d="M73 30l12 7-12 7zM73 64l12 7-12 7zM73 98l12 7-12 7z"/></g><g class="tap"><path d="M92 142c-8-8-15-17-12-20 3-3 8 1 11 5V84c0-8 11-8 11 0v26c10-2 24 0 24 11 0 8-2 14-5 21z" fill="#ffd9b8" stroke="#1b1740" stroke-width="4" stroke-linejoin="round"/></g></svg><h1 id="lt">Hooray! You’re connected</h1><p id="ls">Now pick a dance on your phone.</p><i hidden id="bar"><b></b></i></section>
+<section id="show" hidden><div class="half"><video id="v" playsinline></video><span class="tag" id="t1" hidden>Lesson</span></div><div class="half" id="me" hidden><video id="tv" playsinline muted></video><span class="tag" id="t2">Me</span></div><div class="half" id="lb" hidden><video id="lv" class="mir" playsinline muted></video><span class="tag">Me, live</span></div><div id="cd" hidden></div><div id="rl" role="status" hidden>Recording</div></section>
+<button id="snd" hidden>Click for sound</button><div id="info" role="status" hidden></div>
+<script src="i18n.js"></script>
+<script type="module">
+import{connect,post}from'./link.js';
+let ln,who,lk,bot;try{({lang:ln,coach:who,look:lk}=JSON.parse(localStorage.dcProfile||'{}'))}catch{}I18N.set(ln||navigator.language.slice(0,2));
+const $=i=>document.getElementById(i),v=$('v'),tv=$('tv'),show=k=>{for(const s of['wait','load','show'])$(s).hidden=s!==k};
+let cam=null,roll=null,cam8=null;let link=null,job=null,set={},timer,urls=[],soft=0,wake;
+const info=(t,ms=4000)=>{$('info').textContent=t;$('info').hidden=!t;clearTimeout(info.t);if(t)info.t=setTimeout(()=>$('info').hidden=true,ms)};
+function clear(){for(const x of[v,tv]){x.pause();x.removeAttribute('src');x.load()}urls.splice(0).forEach(URL.revokeObjectURL);job=cam=roll=null;$('lv').srcObject=null;$('lb').hidden=$('cd').hidden=$('rl').hidden=true;$('me').hidden=true;$('snd').hidden=true}
+let quiet=0;$('again').onclick=()=>{quiet=0;fresh()};
+async function fresh(){clear();show('wait');clearInterval(timer);link=cam8=null;
+  // Nobody came for half an hour: wait for a click instead of asking for new codes all day
+  const old=quiet++>=10;$('again').hidden=!old;$('wait').classList.toggle('old',old);if(old){$('code').textContent=$('left').textContent='';return}
+  let s;try{s=await post('new')}catch{$('code').textContent='';$('left').textContent='No connection right now. I’ll try again.';return setTimeout(fresh,5000)}
+  const base=location.port==='4178'?s.phone:location.origin+location.pathname;$('qr').hidden=!base;
+  if(base){const q=qrcode(0,'M');q.addData(base+'#pair='+s.code);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0})}
+  $('code').textContent=s.code.slice(0,4)+' '+s.code.slice(4);const end=Date.now()+s.life;let up=false;
+  const api=await connect({id:s.id,key:s.key},false,{open(l){up=true;quiet=0;link=l;clearInterval(timer);show('load');$('lt').textContent='Hooray! You’re connected';$('ls').textContent='Now pick a dance on your phone.';$('bar').hidden=true;try{navigator.wakeLock?.request('screen').then(w=>wake=w,()=>{})}catch{}},msg:(m,bin)=>got(m,bin),live(s){cam8=s;if(cam)lens()},closed(was){wake?.release?.().catch(()=>{});if(was)info('Phone disconnected. The video is removed from this screen.',6000);fresh()}});
+  timer=setInterval(()=>{const n=Math.round((end-Date.now())/1000);$('left').textContent=n>0?`New code in ${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:'';if(n<=0&&!up){clearInterval(timer);api.end()}},1000)}
+async function got(m,bin){
+  if(bin){if(!job)return;job.parts.push(bin);job.got+=bin.byteLength;$('bar').firstChild.style.width=job.got/job.all*100+'%';if(job.got>=job.all)start();return}
+  if(m.k==='lang'){I18N.set(m.lang);who=m.name;lk=m.girl?'girl':'';bot?.girl(lk==='girl');return bot?.name(who)}
+  if(m.k==='load'){clear();set=m.set;job={...m,parts:[],got:0,all:m.size+(m.take?.size||0)};show('load');$('lt').textContent=m.title;$('ls').textContent='Coming straight from your phone…';$('bar').hidden=false;$('bar').firstChild.style.width='0'}
+  if(m.k==='set'){Object.assign(set,m.set);apply()}
+  if(m.k==='ping')link?.send({k:'pong',s:m.s});
+  if(m.k==='cam'&&job){const was=!!cam;cam=m.on?{split:m.split}:null;if(!was||!m.on){roll=null;v.pause();$('cd').hidden=$('rl').hidden=true;if(m.on)v.currentTime=m.from}lens();apply()}
+  if(m.k==='cd'){$('cd').hidden=!m.n;$('cd').textContent=m.n||''}
+  if(m.k==='roll'&&cam){$('cd').hidden=true;v.currentTime=m.from;v.playbackRate=set.rate||1;roll=m;if(await play()){if(roll===m)$('rl').hidden=false}else{roll=null;link?.send({k:'stuck'})}}
+  if(m.k==='cut'){roll=null;v.pause();$('cd').hidden=$('rl').hidden=true}
+  if(cam)return;
+  if(m.k==='play')play();if(m.k==='pause')v.pause();if(m.k==='seek'){soft=0;v.currentTime=Math.max(0,Math.min(m.t,(v.duration||1)-.03))}
+}
+async function start(){const j=job,all=new Blob(j.parts);j.parts=[];const use=(x,b,t)=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([b],{type:t}));urls.push(u);x.onloadeddata=ok;x.onerror=()=>no(new Error('type'));x.src=u;x.load()});
+  try{await use(v,all.slice(0,j.size),j.type);if(j.take)await use(tv,all.slice(j.size),j.take.type)}catch{if(job===j){link?.send({k:'bad'});$('ls').textContent='This screen can’t play that video. Try another browser or an MP4.';$('bar').hidden=true}return}
+  if(job!==j)return;$('me').hidden=$('t1').hidden=!j.take;$('t1').hidden=!j.take;show('show');apply();v.currentTime=set.a??set.t??0;link?.send({k:'ready'})}
+function lens(){const l=$('lv');$('lb').hidden=!(cam?.split&&cam8);l.srcObject=cam?cam8:null;if(cam&&cam8)l.play().catch(()=>{})}
+function apply(){v.playbackRate=set.rate||1;v.classList.toggle('mir',!!set.mirror);tv.classList.toggle('mir',!!job?.take?.mir);if(job?.take)$('me').hidden=$('t1').hidden=set.solo===true;if(cam){$('me').hidden=true;$('t1').hidden=!cam.split}else if(!job?.take)$('t1').hidden=true}
+async function play(){if(cam);else if(set.a!=null&&set.b!=null&&(v.currentTime<set.a-.05||v.currentTime>=set.b-.05))v.currentTime=set.a;else if(v.currentTime>=v.duration-.1)v.currentTime=0;
+  try{await v.play()}catch{v.muted=true;try{await v.play();$('snd').hidden=false;link?.send({k:'quiet'})}catch{info('Click this screen once, then try again on your phone.',9000);return false}}return true}
+$('snd').onclick=()=>{v.muted=false;$('snd').hidden=true};
+v.onended=()=>{if(cam)return;if(set.rep||set.a!=null&&set.b!=null){v.currentTime=set.b!=null&&set.a!=null?set.a:0;v.play()}};
+let sent=0;(function tick(n=0){requestAnimationFrame(tick);if(!link||$('show').hidden)return;const t=v.currentTime;
+  if(roll&&(v.ended||t>=roll.to-.03&&!v.seeking)){roll=null;v.pause();$('rl').hidden=true;link.send({k:'done'})}
+  if(!cam&&!v.paused&&set.a!=null&&set.b!=null&&t>=set.b)v.currentTime=set.a;
+  if(job?.take&&!$('me').hidden){const k=job.take,w=(t-k.start)/k.rate+(k.off||0),inside=w>=0&&w<tv.duration-.05,base=(set.rate||1)/k.rate;const off=w<-.05||w>tv.duration+.05;tv.style.visibility=off?'hidden':'';const lb=off?`Me: recorded from ${Math.max(0,k.start).toFixed(0)} sec`:'Me';if($('t2').lb!==lb)$('t2').textContent=$('t2').lb=lb;
+    if(v.paused||!inside){if(!tv.paused)tv.pause();const c=Math.max(0,Math.min(w,tv.duration-.03));if(!tv.seeking&&Math.abs(tv.currentTime-c)>.04)tv.currentTime=c}
+    else{if(tv.paused)tv.play().catch(()=>{});if(!tv.seeking){const d=w-tv.currentTime;window.__drift=d;if(Math.abs(d)>.25){if(n-soft>400){soft=n;tv.currentTime=w}}else tv.playbackRate=Math.max(.1,Math.min(4,base*(1+Math.max(-.2,Math.min(.2,d*1.5)))))}}}
+  else if(!tv.paused)tv.pause();
+  if(n-sent>200){sent=n;link.send({k:'at',t,on:!v.paused&&!v.seeking&&v.readyState>2})}})();
+addEventListener('pagehide',()=>link?.end());
+// Someone scanned the code with the phone's own camera instead of the app
+const hop=/^#pair=([A-Z2-9]{8})$/.exec(location.hash)?.[1];if(hop){$('wait').hidden=true;$('hop').hidden=false;$('hc').textContent=hop.slice(0,4)+' '+hop.slice(4)}else fresh();
+import('./coach.js').then(m=>{const c=document.createElement('canvas');document.querySelector('.slot').append(c);const o=m.createCoach(c,{still:matchMedia('(prefers-reduced-motion:reduce)').matches}),l=['hiphop','salsa','show','ballet','modern'];let i=0;bot=o;o.name(who);o.girl(lk==='girl');o.frame(6,.86);o.dance(l[0]);setInterval(()=>o.dance(l[++i%5]),6000)}).catch(()=>{});
+</script>
+</body>
+</html>
