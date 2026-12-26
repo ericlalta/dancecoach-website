@@ -25,6 +25,8 @@ const page=(file,title,desc,body,cls='',end='')=>writeFileSync('docs/'+file,`<!D
 <link rel="canonical" href="${SITE}${file==='index.html'?'':file}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${file==='index.html'?'':file}"><meta property="og:image" content="${SITE}share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo-a-family.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=${V}">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
